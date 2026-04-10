@@ -54,7 +54,7 @@ def _get_asset_parser_path() -> str:
 
     system = platform.system()
     machine = platform.machine()
-    parser_dir = os.path.join(base_dir, "..", "AssetParser", "bin", "Release", "net8.0")
+    parser_dir = os.path.join(base_dir, "..", "AssetParser", "bin", "Release", "net10.0")
 
     if system == "Windows":
         return os.path.join(parser_dir, "AssetParser.exe")
@@ -124,11 +124,18 @@ def _run_asset_parser(command: str, file_path: str) -> str:
         )
 
     try:
+        if asset_parser.endswith(".dll"):
+            cmd = ["dotnet", asset_parser, command, file_path]
+            env = {**os.environ, "DOTNET_ROLL_FORWARD": "LatestMajor"}
+        else:
+            cmd = [asset_parser, command, file_path]
+            env = None
         result = subprocess.run(
-            [asset_parser, command, file_path],
+            cmd,
             capture_output=True,
             text=True,
             timeout=30,
+            env=env,
         )
 
         if result.returncode == 0:

@@ -370,7 +370,11 @@ class AssetIndexer:
 
     def _parser_cmd(self, command: str, path_or_file: str) -> list[str]:
         """Build the AssetParser command list, including --type-config if available."""
-        cmd = [str(self.parser_path), command, str(path_or_file)]
+        parser = str(self.parser_path)
+        if parser.endswith(".dll"):
+            cmd = ["dotnet", parser, command, str(path_or_file)]
+        else:
+            cmd = [parser, command, str(path_or_file)]
         if self._resolved_config_path and self._resolved_config_path.exists():
             cmd.extend(["--type-config", str(self._resolved_config_path)])
         return cmd
@@ -380,7 +384,7 @@ class AssetIndexer:
         import platform
 
         base_dir = Path(__file__).parent.parent  # unreal_agent/
-        parser_base = base_dir.parent / "AssetParser" / "bin" / "Release" / "net8.0"
+        parser_base = base_dir.parent / "AssetParser" / "bin" / "Release" / "net10.0"
 
         # Check local_config.json first (created by setup.sh)
         local_config_path = base_dir / "local_config.json"
@@ -407,7 +411,7 @@ class AssetIndexer:
                 / "AssetParser"
                 / "bin"
                 / "Debug"
-                / "net8.0"
+                / "net10.0"
                 / "AssetParser.exe",
             ]
         elif system == "Darwin":
