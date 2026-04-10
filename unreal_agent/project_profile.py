@@ -10,6 +10,7 @@ Usage:
 """
 
 import json
+import os
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -57,15 +58,32 @@ _cache: dict[str, ProjectProfile] = {}
 
 
 def _resolve_profile_name() -> Optional[str]:
-    """Resolve profile name from config.json active project entry."""
+    """Resolve profile from the project matching PROJECT path, else active_project."""
     config_path = Path(__file__).parent / "config.json"
     if not config_path.exists():
         return None
     try:
         with open(config_path, "r") as f:
             config = json.load(f)
-        active = config.get("active_project", "")
         projects = config.get("projects", {})
+
+        try:
+            from unreal_agent.core.config import PROJECT
+
+            if PROJECT:
+                target = os.path.normcase(
+                    os.path.normpath(os.path.abspath(PROJECT))
+                )
+                for _, pc in projects.items():
+                    pp = pc.get("project_path", "")
+                    if not pp:
+                        continue
+                    if os.path.normcase(os.path.normpath(os.path.abspath(pp))) == target:
+                        return pc.get("profile", None)
+        except Exception:
+            pass
+
+        active = config.get("active_project", "")
         if active and active in projects:
             return projects[active].get("profile", None)
     except (json.JSONDecodeError, IOError):

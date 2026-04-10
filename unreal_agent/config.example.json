@@ -15,6 +15,9 @@
   },
   "tools": {
     "timeout_seconds": 120,
-    "default_asset_path": "/Game"
+    "default_asset_path": "/Game",
+    "_comment_auto_discover": "When true, MCP uses .uproject found from process cwd upward (usually the Cursor workspace root), so you can keep one config for many UE projects.",
+    "auto_discover_uproject": true,
+    "auto_discover_max_parents": 8
   }
 }
